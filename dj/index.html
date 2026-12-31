@@ -63,6 +63,14 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}.pick{display:
 @media(max-width:560px){.disc span{display:none}#pads{grid-template-rows:repeat(5,62px)}#pads button{line-height:1.05;padding:3px}h1{font-size:19px}#clock{font-size:26px}}
 #pads.dj{grid-template-rows:none!important;grid-auto-rows:minmax(0,1fr)}@media(max-width:560px){#pads.dj{grid-auto-rows:62px}}
 @media(max-width:560px){.two{grid-template-columns:auto auto;gap:4px}.two button{font-size:12.5px;padding:4px 2px}}
+.center{grid-template-rows:auto minmax(0,1fr) auto auto}
+#cross{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--panel);border:2px solid var(--edge);border-radius:12px;padding:4px 16px}#cross b{font-size:14px;color:var(--sea)}#cross b:last-child{color:var(--sun)}
+#xf{-webkit-appearance:none;appearance:none;width:100%;height:52px;margin:0;touch-action:none;cursor:grab;background:linear-gradient(var(--ink),var(--ink)) center/3px 26px no-repeat,linear-gradient(90deg,var(--sea),#0b0204 46% 54%,var(--sun)) center/100% 10px no-repeat;border-radius:6px}
+#xf::-webkit-slider-runnable-track{height:52px;background:none}#xf::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:48px;margin-top:2px;border-radius:7px;border:2px solid var(--deep);background:linear-gradient(90deg,var(--ink) 44%,var(--red) 44% 56%,var(--ink) 56%)}
+#xf::-moz-range-thumb{width:32px;height:44px;border-radius:7px;border:2px solid var(--deep);background:linear-gradient(90deg,var(--ink) 44%,var(--red) 44% 56%,var(--ink) 56%)}
+@media(orientation:portrait),(max-width:760px){#mesa{grid-template-rows:auto minmax(400px,1fr)}}
+@media(orientation:landscape) and (max-height:600px){#cross{padding:0 12px}#xf{height:44px}#xf::-webkit-slider-runnable-track{height:44px}#xf::-webkit-slider-thumb{height:40px}}
+@media(orientation:portrait) and (min-width:561px){.plate{width:min(100%,15dvh)}.disc span{display:none}#pads button{font-size:15px;line-height:1.05}}
 </style></head><body><canvas id="sky"></canvas><div id="big" aria-hidden="true" hidden></div><div id="app">
 <header><h1>DJ Carlitros</h1><div id="clock" role="timer">--:--:--</div><p id="state" aria-live="polite">Toca «Preparar las 12» y deja la pantalla encendida.</p><div class="row hb"><button class="main" id="arm">Preparar las 12</button><button id="try">Ensayar</button><button id="full">Pantalla completa</button></div></header>
 <main class="view" id="mesa">
@@ -71,6 +79,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}.pick{display:
 <div class="tr"><button id="spprev" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h3v14H6zM20 5v14L9 12z"/></svg></button><button class="main" id="spplay" aria-label="Tocar"></button><button id="spnext" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5h3v14h-3zM4 5l11 7-11 7z"/></svg></button></div><label id="spvl" for="spvol" hidden>Música <input type="range" id="spvol" min="0" max="100"></label></div>
 <button id="spcon">Conectar Spotify</button><span id="barmsg" aria-live="polite"></span><a id="uam" href="https://open.spotify.com/track/7y5UYB1IiKnTTV71DzNheM?utm_source=anthropic&amp;utm_medium=claude&amp;go=1&amp;nap_web=1&amp;request_id=4007d4f4-b7e4-4c86-90ba-780740173fd1">Un Año Más</a></div>
 <div class="center"><div id="banks" role="group" aria-label="Bancos de efectos"></div><div id="pads"></div>
+<div id="cross"><b>SPOTIFY</b><input type="range" id="xf" min="-100" max="100" value="0" aria-label="Crossfader: a la izquierda Spotify, a la derecha los efectos"><b>EFECTOS</b></div>
 <div class="tool"><input type="search" id="find" placeholder="Buscar: viña, yingo…" aria-label="Buscar efecto" autocomplete="off" hidden><button id="favb" aria-pressed="false" hidden>Elegir favoritos</button><button id="edit" aria-pressed="false" hidden>Quitar</button><span class="pick"><label for="fx">Agregar</label><input type="file" id="fx" accept="audio/*,.mp3,.wav,.m4a,.ogg,.zip,application/zip" multiple></span><span id="fmsg" aria-live="polite"></span></div></div>
 <div class="deck" role="region" aria-label="Scratch y mezcla"><div class="plate" id="jog" role="img" aria-label="Plato de scratch: gíralo con el dedo"><div class="disc" id="jd" style="--c:var(--sun)"><span>DJ CARLITROS</span></div></div>
 <div id="vu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><label class="f" for="vol">Efectos <input type="range" id="vol" min="0" max="100" value="80"></label>
@@ -148,11 +157,14 @@ at(-8,t=>riser(c,o,t,8,.3));at(-3,t=>roll(c,o,t,2.95));
 at(0,t=>{S.drop(c,o,t);S.bocina(c,o,t+.1);crowd(c,o,t+.1,8,.3)});
 for(let i=0;i<12;i++)at(i*1.5+.02,t=>bell(c,o,t,.4));
 for(let i=0;i<16;i++)at(.8+i*1.15+(i%3)*.2,t=>rocket(c,o,t,.45))};
-const master=c=>{const g=c.createGain(),k=c.createDynamicsCompressor();k.threshold.value=-12;k.ratio.value=8;k.attack.value=.002;g.connect(k);k.connect(c.destination);return g};
+const master=(c,d=c.destination)=>{const g=c.createGain(),k=c.createDynamicsCompressor();k.threshold.value=-12;k.ratio.value=8;k.attack.value=.002;g.connect(k);k.connect(d);return g};
 window.mesa={S,T,show,master};
 /* ---------- reproducción ---------- */
-let ac,out,bus,vready,ear;const vol=()=>($('vol').value/100)**1.5;
-const boot=()=>{if(ac)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}ac=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});out=master(ac);out.gain.value=vol();bus=ac.createGain();bus.connect(out);ear=ac.createAnalyser();ear.fftSize=512;out.connect(ear);rig();vready=vload(ac).then(jogInit).catch(()=>{})};
+let ac,out,bus,vready,ear;const X=()=>+$('xf').value/100,vol=()=>($('vol').value/100)**1.5*(X()<0?Math.cos(-X()*Math.PI/2):1+X()*.8);
+/* crossfader: izquierda baja los efectos; derecha los sube y, si el equipo lo permite, baja Spotify */
+let post,xs=()=>{};const cross=()=>{if(ac){const t=ac.currentTime;out.gain.setTargetAtTime(vol(),t,.02);post.gain.setTargetAtTime(1+Math.max(0,X())*.6,t,.02)}xs()};
+const center=()=>{if(+$('xf').value){$('xf').value=0;cross()}};$('xf').oninput=()=>{if(Math.abs($('xf').value)<7)$('xf').value=0;cross()};
+const boot=()=>{if(ac)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}ac=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});post=ac.createGain();const lim=ac.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;post.connect(lim);const cap=ac.createGain();cap.gain.value=.88;lim.connect(cap);cap.connect(ac.destination);out=master(ac,post);out.gain.value=vol();bus=ac.createGain();bus.connect(out);ear=ac.createAnalyser();ear.fftSize=512;post.connect(ear);rig();vready=vload(ac).then(jogInit).catch(()=>{})};
 /* no espera nada si el sonido ya está andando: así el pad suena en el mismo toque */
 const audio=()=>{boot();return ac.state=='running'?ac:ac.resume().then(()=>vready).then(()=>ac)};
 const go1=f=>{boot();if(ac.state=='running')f();else ac.resume().then(()=>vready).then(f)};
@@ -226,7 +238,7 @@ if(r<=0&&!boomed){boomed=true;fw(26);if(!test&&!armed)say('¡Feliz 2027! Abrazos
 if(test&&r<-33000)back();
 if((armed||test)&&r<10000&&r>-900)voice(Math.max(0,Math.ceil(r/1000)));
 if((armed||test)&&deckBus){if(r<9500&&r>0&&!duck)duckOn();if(duck&&r<-19000)duckOff(true)}
-if(armed||test){const w=r<=16000&&r>0?1:r<=0&&r>-25500?2:r<=-25500&&r>-600000?3:0;if(w!=phase){phase=w;$('state').classList.toggle('now',w==1);$('uam').classList.toggle('go',w==3);if(w==1)say('¡Pausa Spotify ahora!');if(w==2)say('¡Feliz 2027! Abrazos… y ten listo «Un Año Más».');if(w==3)say('Terminaron las campanadas: ¡dale a «Un Año Más»!');if(w==1||w==3&&r>-60000)spot(w)}}
+if(armed||test){const w=r<=16000&&r>0?1:r<=0&&r>-25500?2:r<=-25500&&r>-600000?3:0;if(w!=phase){phase=w;$('state').classList.toggle('now',w==1);$('uam').classList.toggle('go',w==3);if(w==1)say('¡Pausa Spotify ahora!');if(w==2)say('¡Feliz 2027! Abrazos… y ten listo «Un Año Más».');if(w==3)say('Terminaron las campanadas: ¡dale a «Un Año Más»!');if(w==1)center();if(w==3)center();if(w==1||w==3&&r>-60000)spot(w)}}
 const s=Math.ceil(r/1000),d=Math.floor(s/86400);
 const x=s<=0?'¡Feliz 2027!':s<=10?String(s):(d?d+'d ':'')+pad(Math.floor(s/3600)%24)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);
 if(x!=last){$('clock').textContent=last=x;const f=s<=10&&r>-6000;$('big').hidden=!f;if(f){$('big').textContent=s>0?s:'¡Feliz 2027!';$('big').classList.toggle('txt',s<=0)}}else if(!$('big').hidden&&(r<=-6000||r>10500))$('big').hidden=true},50);
@@ -346,14 +358,14 @@ if(r.status==429){wait=Date.now()+1000*(+r.headers.get('Retry-After')||10);throw
 if(r.status==404)throw err(404,'Spotify está dormido: ábrelo, toca cualquier canción y vuelve aquí.');
 if(r.status==403)throw err(403,/premium/i.test(t)?'Spotify dice que esta cuenta no tiene Premium.':/restrict/i.test(t)?'Spotify no permite eso ahora mismo.':'Spotify no autorizó este botón. Revisa que la app tenga marcada «Web API» y tu usuario agregado.');
 throw err(r.status,'Spotify respondió con el error '+r.status+'. Usa su aplicación mientras tanto.')};
-let hush=0,at=0;const peek=async()=>{const n=await call('GET','');if(Date.now()<hush)return now;now=n;at=Date.now();if(now?.device?.id&&now.device.id!=dev){dev=now.device.id;mem.set('dev',dev)}bar();return now};
+let hush=0,at=0;const peek=async()=>{const n=await call('GET','');if(Date.now()<hush)return now;now=n;at=Date.now();if(now?.device?.supports_volume&&!busy&&now.device.volume_percent!=null){const v=now.device.volume_percent;if(X()<=0&&mem.get('base')!=null){sent=v;xs()}else if(X()<=0)sent=base=v;else if(base==null)sent=base=v;else sent=v}if(now?.device?.id&&now.device.id!=dev){dev=now.device.id;mem.set('dev',dev)}bar();return now};
 /* sin equipo activo, busca uno disponible: el último usado, o el único que haya */
 const play2=async body=>{try{return await call('PUT','/play',body)}catch(e){if(e.code!=404)throw e;const l=(await call('GET','/devices'))?.devices?.filter(d=>!d.is_restricted&&d.id)||[],d=l.find(d=>d.id==dev)||(l.length==1?l[0]:null);if(!d)throw e;return call('PUT','/play?device_id='+encodeURIComponent(d.id),body)}};
 const from=i=>play2({uris:all.map(s=>'spotify:track:'+s[2]),offset:{position:i}});
 const start=async id=>{const s=all.find(s=>s[2]==id);now={...now,is_playing:true,progress_ms:0,item:{id,name:s[0],artists:[{name:s[1]}],duration_ms:s[3]}};at=Date.now();bar();await from(all.indexOf(s));call('PUT','/shuffle?state=false').catch(()=>{})};
 const act=async f=>{sm('');hush=Date.now()+1100;try{await f();setTimeout(()=>peek().catch(()=>{}),1200);return true}catch(e){hush=0;sm(e.message);peek().catch(()=>{});return false}};
 const bar=()=>{const i=now?.item;$('bart').textContent=i?i.name:'Nada sonando';$('bara').textContent=i?(i.artists||[]).map(a=>a.name).join(', '):'Abre Spotify y toca una canción, o elige una de la lista';const on=!!now?.is_playing;$('spplay').setAttribute('aria-label',on?'Pausa':'Tocar');$('spplay').innerHTML=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>';$('pS').classList.toggle('spin',on);const u=i?.album?.images?.at(-1)?.url||'',ok=u.startsWith('https://i.scdn.co/');if(ok&&$('art').src!=u)$('art').src=u;$('art').hidden=!ok;$('now1').classList.toggle('no',!ok);for(const l of document.querySelectorAll('#songs li.s'))l.classList.toggle('on',!!i&&l.firstChild.dataset.id==i.id);tick();
-const v=now?.device?.supports_volume&&now.device.volume_percent!=null;$('spvl').hidden=!v;if(v&&document.activeElement!=$('spvol'))$('spvol').value=now.device.volume_percent};
+const v=now?.device?.supports_volume&&now.device.volume_percent!=null;$('spvl').hidden=!v;if(v&&document.activeElement!=$('spvol'))$('spvol').value=base??now.device.volume_percent};
 const tick=()=>{const i=now?.item,d=i?.duration_ms;$('pgi').style.transform=`scaleX(${d?Math.min(1,((now.progress_ms||0)+(now.is_playing?Date.now()-at:0))/d):0})`};setInterval(tick,1000);
 const face=()=>{const on=LINK();$('bar').hidden=!on;$('spcon').hidden=on;$('splist').hidden=!on;$('spset').hidden=on;$('spok').hidden=!on;$('cid').value=mem.get('id')||''};
 $('spuri').textContent=HERE;$('spcopy').onclick=async()=>{try{await navigator.clipboard.writeText(HERE);$('spcopy').textContent='Copiada'}catch{getSelection().selectAllChildren($('spuri'))}};
@@ -366,7 +378,10 @@ $('spout').onclick=()=>{tk=now=null;mem.set('tok',null);face();sm('Desconectado 
 $('spcon').onclick=()=>goto('ajustes');$('spplay').onclick=()=>act(async()=>{const on=!!now?.is_playing;if(now){now.progress_ms=(now.progress_ms||0)+(on?Date.now()-at:0);at=Date.now();now.is_playing=!on;bar()}if(on)await call('PUT','/pause');else await play2()});
 $('spprev').onclick=()=>act(()=>call('POST','/previous'));$('spnext').onclick=()=>act(()=>call('POST','/next'));
 $('splist').onclick=()=>act(()=>start(all[0][2]));
-$('spvol').onchange=()=>act(()=>call('PUT','/volume?volume_percent='+$('spvol').value));
+/* base = volumen de la música con el crossfader al centro */
+let base=mem.get('base')==null?null:+mem.get('base'),sent=null,busy=false,told=false;const canV=()=>LINK()&&now?.device?.supports_volume&&base!=null,want=()=>Math.round(base*(1-Math.max(0,X())));
+xs=async()=>{if(LINK()&&now?.device&&!now.device.supports_volume&&!told&&X()>0){told=true;sm('En este equipo Spotify no deja mover su volumen: aquí suben y bajan los efectos.')}if(busy||!canV()||(sent??base)==want())return;busy=true;const v=want();hush=Date.now()+1100;try{await call('PUT','/volume?volume_percent='+v);now.device.volume_percent=v}catch(e){sm(e.message)}sent=v;mem.set('base',v<base?base:null);await new Promise(r=>setTimeout(r,300));busy=false;xs()};
+$('spvol').onchange=()=>{sent??=base;base=+$('spvol').value;xs()};
 $('uam').addEventListener('click',e=>{if(LINK()){e.preventDefault();act(()=>start(UAM))}});
 $('songs').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&LINK()&&!e.ctrlKey&&!e.metaKey){e.preventDefault();act(()=>start(a.href.split('/track/')[1].split('?')[0]))}});
 $('spauto').checked=mem.get('auto')!='no';$('spauto').onchange=()=>mem.set('auto',$('spauto').checked?null:'no');
